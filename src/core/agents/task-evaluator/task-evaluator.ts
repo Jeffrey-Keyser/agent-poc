@@ -5,7 +5,6 @@ import { HumanMessage, SystemMessage } from '@langchain/core/messages';
 import { JsonOutputParser } from '@langchain/core/output_parsers';
 import { TASK_EVALUATOR_PROMPT } from './task-evaluator.prompt';
 import { DomService } from '@/infra/services/dom-service';
-import { PageState } from '../../types';
 
 /**
  * TaskEvaluatorAgent - Evaluates strategic task completion success
@@ -133,7 +132,7 @@ export class TaskEvaluatorAgent implements ITaskEvaluator {
   }
 
   private buildEvaluationPrompt(input: EvaluatorInput): string {
-    const { step, beforeState, afterState, microActions, results } = input;
+    const { step, afterState, microActions, results } = input;
 
     const microActionsText = microActions.map((action, idx) => {
       const result = results[idx];
@@ -141,8 +140,6 @@ export class TaskEvaluatorAgent implements ITaskEvaluator {
       return `${status} ${action.type}: ${action.description || 'No description'}${result?.error ? ` (Error: ${result.error})` : ''}`;
     }).join('\n');
 
-    const stateComparison = this.buildStateComparison(beforeState, afterState);
-    
     // Special emphasis for extraction tasks
     const extractionGuidance = microActions.some(action => action.type === 'extract') ? `
 IMPORTANT: This is an EXTRACTION task. Success is determined by:
@@ -163,12 +160,6 @@ ${extractionGuidance}
 EXECUTION RESULTS:
 ${microActionsText}
 
-STATE COMPARISON:
-${stateComparison}
-
-MICRO-ACTION SUCCESS RATE:
-${this.calculateSuccessRate(results)} (${results.filter(r => r.success).length}/${results.length} actions succeeded)
-
 ${input.screenshots ? 'VISUAL EVIDENCE:\nCompare the before and after screenshots to verify task completion.' : ''}
 
 Based on this information, evaluate whether the STRATEGIC TASK was completed successfully.
@@ -176,63 +167,5 @@ ${microActions.some(action => action.type === 'extract') ? 'For extraction tasks
 
 Your response must be valid JSON in the specified format.
     `;
-  }
-
-  private buildStateComparison(beforeState: PageState, afterState: PageState): string {
-    const changes = [];
-
-    // URL comparison
-    if (beforeState.url !== afterState.url) {
-      changes.push(`URL changed: ${beforeState.url} → ${afterState.url}`);
-    } else {
-      changes.push(`URL unchanged: ${afterState.url}`);
-    }
-
-    // Title comparison
-    if (beforeState.title !== afterState.title) {
-      changes.push(`Title changed: "${beforeState.title}" → "${afterState.title}"`);
-    }
-
-    // Visible sections comparison
-    const beforeSections = new Set(beforeState.visibleSections || []);
-    const afterSections = new Set(afterState.visibleSections || []);
-    
-    const newSections = [...afterSections].filter(s => !beforeSections.has(s));
-    const removedSections = [...beforeSections].filter(s => !afterSections.has(s));
-
-    if (newSections.length > 0) {
-      changes.push(`New sections appeared: ${newSections.join(', ')}`);
-    }
-    if (removedSections.length > 0) {
-      changes.push(`Sections disappeared: ${removedSections.join(', ')}`);
-    }
-
-    // Available actions comparison
-    const beforeActions = new Set(beforeState.availableActions || []);
-    const afterActions = new Set(afterState.availableActions || []);
-    
-    const newActions = [...afterActions].filter(a => !beforeActions.has(a));
-    if (newActions.length > 0) {
-      changes.push(`New actions available: ${newActions.join(', ')}`);
-    }
-
-    // Extracted data - Give this special attention for extraction tasks
-    if (afterState.extractedData && Object.keys(afterState.extractedData).length > 0) {
-      const dataKeys = Object.keys(afterState.extractedData);
-      const dataPreview = JSON.stringify(afterState.extractedData).substring(0, 500);
-      changes.push(`✅ Data successfully extracted (${dataKeys.length} keys): ${dataKeys.join(', ')}`);
-      changes.push(`Data preview: ${dataPreview}${dataPreview.length >= 500 ? '...' : ''}`);
-    } else if (beforeState.extractedData && !afterState.extractedData) {
-      changes.push(`⚠️ Previously extracted data was lost`);
-    }
-
-    return changes.length > 0 ? changes.join('\n') : 'No significant state changes detected';
-  }
-
-  private calculateSuccessRate(results: any[]): string {
-    if (results.length === 0) return '0%';
-    const successCount = results.filter(r => r.success).length;
-    const percentage = Math.round((successCount / results.length) * 100);
-    return `${percentage}%`;
   }
 }

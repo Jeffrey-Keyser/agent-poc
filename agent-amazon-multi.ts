@@ -38,7 +38,7 @@ async function main() {
       errorHandler: 'gpt-5-nano',
       summarizer: 'gpt-5-nano'
     },
-    maxRetries: 3,
+    maxRetries: 2,
     timeout: 300000,
     verbose: true,
     reporterName: 'AmazonWorkflow'

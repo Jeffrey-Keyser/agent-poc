@@ -213,9 +213,7 @@ export class WorkflowManagerBuilder {
       {
         maxRetries: this.config.maxRetries || 3,
         timeout: this.config.timeout || 300000,
-        enableReplanning: true,
-        allowEarlyExit: false,
-        minAcceptableCompletion: 60
+        enableReplanning: true
       }
     );
   }

@@ -64,10 +64,9 @@ ELEMENT SELECTION STRATEGY:
 - Use contextual clues from the strategic task
 
 SCROLLING GUIDELINES:
-1. If the target element is not visible but pixels indicate content above/below, scroll in that direction
+1. If no suitable element is found in viewport and context indicates that the target element may be above/below the current viewport, then scroll in that direction
 2. After scrolling, wait for the page to stabilize before continuing
-3. Don't scroll unnecessarily if the target is already visible
-4. Be aware that scrolling changes element indices - plan accordingly
+3. If performing a scroll, YOU CANNOT perform any other micro-actions afterwards.
 
 EXTRACTION GUIDELINES:
 - For extracting text content from elements: use 'extract' with elementIndex

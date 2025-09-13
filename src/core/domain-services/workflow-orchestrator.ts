@@ -138,7 +138,7 @@ export class WorkflowOrchestrator {
             evaluationContext
           );
 
-          this.reporter.log(`evaluationResult: ${JSON.stringify(evaluationResult)}`);
+          this.reporter.log(`evaluationResult: ${JSON.stringify(evaluationResult, null, 2)}`);
           
           if (evaluationResult.isSuccess() && evaluationResult.getValue().success) {
             taskResults.push(stepResult);
@@ -155,7 +155,6 @@ export class WorkflowOrchestrator {
       }
       
       if (stepSuccess && taskResults.length > 0) {
-        // Return the aggregated step result
         const aggregatedResult: StepResult = {
           stepId: stepId,
           status: 'success',

@@ -105,14 +105,11 @@ export class AITaskPlanningService implements PlanningService {
   ): Promise<Result<Plan>> {
     try {
       if (!goal?.trim()) {
+        console.error('Goal cannot be empty');
         return Result.fail('Goal cannot be empty');
       }
 
-      if (!context.url) {
-        return Result.fail('URL is required for planning');
-      }
-
-      let enhancedContext = {
+      let enhancedContext: PlanningContext = {
         ...context,
         currentUrl:  this.stateManager.getCurrentState()?.url || context.url,
         extractedData: this.stateManager.getAllExtractedData() || {},
@@ -143,13 +140,9 @@ export class AITaskPlanningService implements PlanningService {
 
   private async generatePlanFromGoal(goal: string, context: PlanningContext): Promise<Result<Plan>>  {
     try {
-      // Validate inputs
       if (!goal?.trim()) {
+        console.error('Goal cannot be empty');
         return Result.fail('Goal cannot be empty');
-      }
-
-      if (!context.url) {
-        return Result.fail('URL is required for planning');
       }
 
       const plannerInput: PlannerInput = {
@@ -172,12 +165,13 @@ export class AITaskPlanningService implements PlanningService {
       // Use existing TaskPlannerAgent to generate strategic plan
       const plannerOutput = await this.taskPlannerAgent.execute(plannerInput);
       if (!plannerOutput || !plannerOutput.strategy) {
+        console.error('Planning failed: No strategy returned');
         return Result.fail(`Planning failed: No strategy returned`);
       }
 
-      // Convert agent output to domain entities
       const planResult = this.convertAgentOutputToPlan(plannerOutput.strategy, goal, context.workflowId);
       if (planResult.isFailure()) {
+        console.error('Failed to convert plan:', planResult.getError());
         return Result.fail(`Failed to convert plan: ${planResult.getError()}`);
       }
 

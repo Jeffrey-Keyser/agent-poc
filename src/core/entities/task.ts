@@ -384,7 +384,6 @@ export class Task {
     priority: string;
     retryCount: number;
     maxRetries: number;
-    hasResult: boolean;
     executionDuration: number | undefined;
     confidence: number | undefined;
   } {
@@ -397,7 +396,6 @@ export class Task {
       priority: this.priority.toString(),
       retryCount: this.retryCount,
       maxRetries: this.maxRetries,
-      hasResult: !!this.result,
       executionDuration: this.getExecutionDuration(),
       confidence: confidence?.getValue()
     };

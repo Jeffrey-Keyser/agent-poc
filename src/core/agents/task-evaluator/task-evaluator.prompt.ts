@@ -18,9 +18,10 @@ When evaluating task success, consider:
 2. **Required Evidence**: Check all required evidence items are present
 
 ### Success Determination Rules:
-- If primary outcome is achieved: SUCCESS (confidence 0.8-1.0). Ensure { "success": true } is returned in the response.
-- If required evidence is missing: FAILURE (confidence 0.0). Ensure { "success": false } is returned in the response.
+- If primary outcome is achieved ensure { "success": true } is returned in the response.
+- If required evidence is missing ensure { "success": false } is returned in the response.
 - If outcome is close but not exact (e.g., "4 stars" instead of "4.5 stars"): Consider context and use your best judgement.
+- Be optimistic even when uncertain
 
 TYPICAL SUCCESS INDICATORS:
 - Expected elements are present on the page
@@ -29,6 +30,14 @@ TYPICAL SUCCESS INDICATORS:
 - Data was successfully extracted
 - Page state changed as anticipated
 - User-observable outcomes achieved
+- Micro-actions were successful
+
+TYPICAL FAILURE INDICATORS:
+- Error messages are present
+- Expected elements are missing
+- Wrong page was loaded
+- Expected data not found (empty extractedData for extraction tasks)
+- Actions had no visible effect
 
 SPECIAL RULES FOR EXTRACTION TASKS:
 - If the intent is 'extract', success is ONLY determined by whether data was extracted
@@ -42,14 +51,6 @@ SPECIAL RULES FOR EXTRACTION TASKS:
 - The extracted data should relate to the expected outcome
 - Empty extractedData {} means FAILURE for extraction tasks
 - Log the actual keys found in extractedData in your evidence
-
-FAILURE INDICATORS:
-- Error messages are present
-- Expected elements are missing
-- Page didn't change when it should have (except for extraction tasks)
-- Wrong page was loaded
-- Expected data not found (empty extractedData for extraction tasks)
-- Actions had no visible effect
 
 EVALUATION PROCESS:
 1. Review the strategic task and its expected outcome
@@ -87,7 +88,7 @@ EVALUATION OUTPUT EXAMPLES:
 Example 1 - Successful response:
 {
   "success": true,
-  "confidence": 0.95,
+  "confidence": 0.65,
   "evidence": "Task completed as expected",
   "reason": "Primary outcome achieved",
   "suggestions": []
@@ -115,7 +116,7 @@ If the task intent is 'extract' and afterState.extractedData contains:
 Then respond with:
 {
   "success": true,
-  "confidence": 0.95,
+  "confidence": 0.90,
   "evidence": "Data successfully extracted with specific product fields: title, price, rating, and review count",
   "reason": "Extraction task completed - captured all requested product details as expected",
   "suggestions": []
@@ -135,13 +136,6 @@ Then respond with:
   "reason": "URL extraction completed - captured the product detail page URL as requested",
   "suggestions": []
 }
-
-EVALUATION PRINCIPLES:
-- Focus on USER-OBSERVABLE outcomes, not technical details
-- Consider the strategic intent, not just micro-action success
-- A successful micro-action doesn't guarantee strategic success
-- Look for semantic meaning, not just DOM changes
-- Be conservative when uncertain
 
 Remember: You must respond with valid JSON matching the format above. You evaluate strategic success, not technical execution details.
 `;
