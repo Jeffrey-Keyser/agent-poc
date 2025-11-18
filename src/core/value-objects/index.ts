@@ -6,3 +6,4 @@ export * from './identifiers';
 export * from './web';
 export * from './execution';
 export * from './task';
+export * from './voting';

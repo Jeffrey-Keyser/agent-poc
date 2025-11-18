@@ -30,6 +30,7 @@ This repository contains a production-ready multi-agent web automation system bu
 - **Event-Driven Architecture**: Comprehensive event system for workflow coordination
 - **Error Recovery**: Intelligent error analysis and recovery strategies
 - **Workflow Orchestration**: Advanced workflow management with state tracking
+- **Voting Algorithm**: Consensus-based decision making through multi-sample voting for improved reliability and reduced hallucinations
 
 ## 🏗️ Architecture
 

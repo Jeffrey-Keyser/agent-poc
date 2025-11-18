@@ -52,16 +52,27 @@ export {
 
 export { WorkflowOrchestrator } from './workflow-orchestrator';
 export { WorkflowPlanningService } from './workflow-planning-service';
-export { 
+export {
   WorkflowEventCoordinator,
   EventCoordinatorConfig,
   EventMetrics,
-  WorkflowEventCallbacks 
+  WorkflowEventCallbacks
 } from './workflow-event-coordinator';
-export { 
+export {
   WorkflowStateCoordinator,
-  StateContext 
+  StateContext
 } from './workflow-state-coordinator';
+
+// Voting Domain Service - Consensus and reliability through multi-sample voting
+export {
+  VotingService,
+  RedFlagValidator,
+  VotingOptions,
+  ModelSampler,
+  ResponseParser,
+  OptionKeyGenerator,
+  JsonKeyGenerator
+} from './voting-service';
 
 export { Result } from '../entities/result';
 export { 
